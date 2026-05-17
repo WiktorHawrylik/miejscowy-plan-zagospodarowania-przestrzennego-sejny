@@ -1,40 +1,26 @@
-site_name: Your Package Name
-site_description: A modern Python library template for agentic and data-driven development
+site_name: Sejny Buildability Atlas
+site_description: PySpark and Sedona atlas for parcel-level buildability analysis in Gmina Sejny
 site_author: Wiktor Hawrylik
-site_url: https://wiktorhawrylik.github.io/your-package-name
+site_url: https://wiktorhawrylik.github.io/miejscowy-plan-zagospodarowania-przestrzennego-sejny
 
-repo_name: WiktorHawrylik/your-package-name
-repo_url: https://github.com/WiktorHawrylik/your-package-name
+repo_name: WiktorHawrylik/miejscowy-plan-zagospodarowania-przestrzennego-sejny
+repo_url: https://github.com/WiktorHawrylik/miejscowy-plan-zagospodarowania-przestrzennego-sejny
 edit_uri: edit/main/docs/
 
 theme:
   name: material
   palette:
-    # Light mode
     - scheme: default
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    # Dark mode
-    - scheme: slate
-      primary: indigo
-      accent: indigo
-      toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
+      primary: teal
+      accent: deep orange
   features:
     - navigation.instant
     - navigation.tracking
-    - navigation.tabs
     - navigation.sections
-    - navigation.expand
     - navigation.top
     - search.suggest
     - search.highlight
     - content.code.copy
-    - content.code.annotate
 
 plugins:
   - search
@@ -77,18 +63,17 @@ nav:
   - User Guide:
       - Installation: guide/installation.md
       - Quick Start: guide/quickstart.md
-      - Template Usage: guide/template-usage.md
       - Configuration: guide/configuration.md
-      - Best Practices: guide/best-practices.md
+      - Pipeline Usage: guide/template-usage.md
+      - Legacy Plan Reconstruction: guide/legacy-plan-reconstruction.md
   - API Reference:
-      - Core: api/core.md
-      - Utils: api/utils.md
+      - Application: api/application.md
+      - Models: api/models.md
   - Architecture:
       - Roadmap: architecture/roadmap.md
   - Development:
       - Contributing: contributing.md
       - AI Development: development/_constitution.md
-      - Documentation Standards: development/mkdocs.md
       - License Audit: development/license-audit.md
       - License Review Decisions: development/license-review-decisions.md
   - About:
@@ -99,7 +84,7 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/WiktorHawrylik
-    - icon: fontawesome/brands/python
-      link: https://pypi.org/project/your-package-name/
+    - icon: material/map-search
+      link: https://sejny.geoportal2.pl/map/geoportal/wfs.php?service=WFS&request=GetCapabilities
 
-copyright: Copyright &copy; 2024 Your Name - AGPL-3.0 License
+copyright: Copyright &copy; 2026 Wiktor Hawrylik - AGPL-3.0-or-later

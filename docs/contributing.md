@@ -1,7 +1,8 @@
-# contributing
+# Contributing
 
-Thank you for your interest in contributing to this project!
+The authoritative contribution guide lives in the repository-root `CONTRIBUTING.md`.
 
-To contribute, please see [CONTRIBUTING.md](https://github.com/WiktorHawrylik/your-package-name/blob/main/CONTRIBUTING.md) on GitHub.
+Use it together with:
 
-The guides are designed for both human developers and AI coding agents.... however, if you are some other being seeking joy and love, you are welcome to contribute as well!
+- [AI Development Guide](development/_constitution.md)
+- [License Audit Guide](development/license-audit.md)

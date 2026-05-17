@@ -1,107 +1,40 @@
 # Configuration
 
-This guide explains how to configure your application.
+Configuration is driven by `sejny_buildability.settings.AppSettings` and the `SEJNY_*` environment variables.
 
-## Configuration Files
+## Common variables
 
-Configuration files are stored in the `configs/` directory. See [configs/README.md](https://github.com/WiktorHawrylik/your-package-name/blob/main/configs/README.md) for details.
+- `SEJNY_DEFAULT_UNIT_ID`: cadastral unit id, defaults to `200905_2`
+- `SEJNY_DATA_ROOT`: lakehouse root, defaults to `data/lakehouse`
+- `SEJNY_API_CACHE_ROOT`: filesystem serving cache, defaults to `data/api-cache`
+- `SEJNY_REPOSITORY_KIND`: `filesystem` or `postgis`
+- `SEJNY_POSTGIS_DSN`: connection string for the serving database, defaulting to `postgresql://postgres:postgres@localhost:15432/sejny_buildability`
+- `SEJNY_FRONTEND_ORIGIN`: allowed frontend origin for CORS
+- `SEJNY_API_HOST`: bind host for the local FastAPI server, defaults to `0.0.0.0`
+- `SEJNY_API_PORT`: bind port for the local FastAPI server, defaults to `8000`
+- `VITE_API_BASE_URL`: frontend API base URL, defaults to `http://localhost:8000`
 
-## Environment Variables
+`VITE_API_BASE_URL` is read by Vite at dev-server startup and at frontend build
+time. When `SEJNY_API_PORT` is not `8000`, pass the same host and port to the
+frontend command so search, runtime checks, and map tiles call the running API.
 
-The application can be configured using environment variables:
+## Spark runtime settings
 
-```bash
-# API Configuration
-export API_KEY="your-api-key"
-export API_BASE_URL="https://api.example.com"
-export API_TIMEOUT=30
+Nested values are available under `SEJNY_SPARK__*`, for example:
 
-# Processing
-export BATCH_SIZE=100
-export MAX_WORKERS=4
+- `SEJNY_SPARK__SPARK_MASTER`
+- `SEJNY_SPARK__SPARK_VERSION`
+- `SEJNY_SPARK__SEDONA_VERSION`
+- `SEJNY_SPARK__JAVA_VERSION`
 
-# Logging
-export LOG_LEVEL=INFO
-```
+## Canonical storage paths
 
-## Using .env Files
-
-Create a `.env` file in the project root:
-
-```bash
-# .env
-API_KEY=your-api-key
-API_BASE_URL=https://api.example.com
-BATCH_SIZE=100
-```
-
-Load with python-dotenv:
-
-```python
-from pathlib import Path
-from dotenv import load_dotenv
-import os
-
-# Load .env file
-env_path = Path('.') / '.env'
-load_dotenv(dotenv_path=env_path)
-
-# Access variables
-api_key = os.getenv('API_KEY')
-```
-
-## Configuration with Pydantic
-
-Recommended approach using Pydantic:
-
-```python
-from pydantic import BaseModel, Field
-import os
-
-class Settings(BaseModel):
-    """Application settings."""
-
-    api_key: str = Field(..., env='API_KEY')
-    api_base_url: str = Field(
-        default='https://api.example.com',
-        env='API_BASE_URL'
-    )
-    batch_size: int = Field(default=100, env='BATCH_SIZE')
-
-    class Config:
-        env_file = '.env'
-        env_file_encoding = 'utf-8'
-
-# Usage
-settings = Settings()
-print(settings.api_key)
-```
-
-## Multiple Environments
-
-Support different configurations per environment:
-
-```python
-import os
-from pathlib import Path
-import json
-
-def load_config(env: str = None) -> dict:
-    """Load configuration for specified environment."""
-    if env is None:
-        env = os.getenv('ENVIRONMENT', 'dev')
-
-    config_file = Path('configs') / f'config.{env}.json'
-    return json.loads(config_file.read_text())
-
-# Usage
-config = load_config('prod')
-```
-
-## Best Practices
-
-1. **Never commit secrets**: Use `.env` files (in `.gitignore`)
-2. **Provide defaults**: Sensible defaults for all settings
-3. **Validate early**: Validate configuration at startup
-4. **Document everything**: Explain all configuration options
-5. **Use type hints**: Type all configuration values
+- Bronze parcels: `data/lakehouse/bronze/parcels/parcels.jsonl`
+- Bronze registry: `data/lakehouse/bronze/source_documents/registry.jsonl`
+- Bronze plan zones: `data/lakehouse/bronze/plan_zones/*.jsonl`
+- Spark runtime cache: `data/lakehouse/_runtime/ivy`
+- Silver parcels: `data/lakehouse/silver/parcels`
+- Silver plan acts: `data/lakehouse/silver/plan_acts`
+- Silver rule citations: `data/lakehouse/silver/rule_citations`
+- Gold profiles: `data/lakehouse/gold/parcel_build_profiles`
+- API cache: `data/api-cache`

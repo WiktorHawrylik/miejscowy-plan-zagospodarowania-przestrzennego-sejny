@@ -1,92 +1,92 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=69.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "your-package-name"
+name = "sejny-buildability"
 version = "0.1.0"
-description = "Python application supporting data-driven, agentic development"
+description = "PySpark and Sedona application for parcel-level buildability analysis in Gmina Sejny"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10,<3.11"
 dependencies = [
-    "pydantic>=2.0.0",
-    "typing-extensions>=4.0.0",
+    "apache-sedona[spark]>=1.8.1",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.115.0",
+    "httpx>=0.28.0",
+    "orjson>=3.10.0",
+    "pandas>=2.2.0",
+    "psycopg[binary]>=3.2.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "pypdf>=5.1.0",
+    "pyspark>=3.5,<3.6",
+    "shapely>=2.0.0",
+    "typing-extensions>=4.12.0",
+    "uvicorn>=0.32.0",
 ]
-license = {text = "AGPL-3.0-or-later"}
-authors = [
-    { name = "Wiktor Hawrylik", email = "wiktor.hawrylik@gmail.com" }
-]
-maintainers = [
-    { name = "Wiktor Hawrylik", email = "wiktor.hawrylik@gmail.com" }
-]
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Wiktor Hawrylik", email = "wiktor.hawrylik@gmail.com" }]
+maintainers = [{ name = "Wiktor Hawrylik", email = "wiktor.hawrylik@gmail.com" }]
 keywords = [
-  "python",
-  "template",
-  "software-engineering",
-  "data-engineering",
-  "data-science"
+  "pyspark",
+  "sedona",
+  "geospatial",
+  "fastapi",
+  "planning",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.10",
     "Typing :: Typed",
-    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: GIS",
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "hypothesis>=6.80.0",
-    "mypy>=1.5.0",
+    "hypothesis>=6.115.0",
+    "mypy>=1.13.0",
     "pip-licenses>=5.5.1",
-    "pre-commit>=3.3.0",
-    "pytest>=7.4.0",
-    "pytest-cov>=4.1.0",
-    "pytest-mock>=3.11.0",
-    "pytest-xdist>=3.3.0",
+    "pre-commit>=4.0.0",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "pytest-xdist>=3.6.0",
     "ruff>=0.8.0",
 ]
 docs = [
-  "mike>=2.0.0",
-  "mkdocs>=1.6.0",
-  "mkdocs-material>=9.5.0",
-  "mkdocstrings[python]>=0.25.0",
+    "mike>=2.0.0",
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
+    "mkdocstrings[python]>=0.25.0",
 ]
-all = ["your-package-name[dev,docs]"]
-
-[project.urls]
-Homepage = "https://github.com/WiktorHawrylik/your-package-name"
-Repository = "https://github.com/WiktorHawrylik/your-package-name"
-Documentation = "https://WiktorHawrylik.github.io/your-package-name/"
-"Bug Tracker" = "https://github.com/WiktorHawrylik/your-package-name/issues"
+all = ["sejny-buildability[dev,docs]"]
 
 [project.scripts]
-# Example
-# your-package-cli = "your_package_name.cli:main"
+sejny-buildability-api = "sejny_buildability.api.app:main"
+sejny-buildability-bronze-parcels = "sejny_buildability.spark.bronze.parcels:main"
+sejny-buildability-bronze-documents = "sejny_buildability.spark.bronze.source_documents:main"
+sejny-buildability-silver = "sejny_buildability.spark.silver.transformations:main"
+sejny-buildability-gold = "sejny_buildability.spark.gold.buildability:main"
+sejny-buildability-publish = "sejny_buildability.spark.publish.postgis:main"
+sejny-buildability-doctor = "sejny_buildability.workflows.doctor:main"
+sejny-buildability-live-smoke = "sejny_buildability.workflows.live_smoke:main"
 
 [tool.setuptools.package-dir]
 "" = "src"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["your_package_name*"]
+include = ["sejny_buildability*"]
 
 [tool.setuptools.package-data]
-your_package_name = ["py.typed"]
+sejny_buildability = ["py.typed"]
 
-
-# -------------------------------
-# --- Code quality and style ----
-# -------------------------------
-
-# Ruff configuration - Single source of truth for code quality
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py310"
 src = ["src", "tests"]
 exclude = [
   ".git",
@@ -98,76 +98,72 @@ exclude = [
   "dist",
   "htmlcov",
   "site",
+  "frontend",
 ]
 
 [tool.ruff.lint]
 select = [
-    "E",    # pycodestyle errors (syntax/style violations)
-    "W",    # pycodestyle warnings (layout, indentation, line-break and whitespace conventions)
-    "F",    # Pyflakes: undefined names and logical mistakes
-    "I",    # isort: deterministic import grouping and ordering
-    "N",    # pep8-naming: naming convention enforcement
-    "UP",   # pyupgrade: modern Python syntax and APIs
-    "S",    # Bandit: common security anti-patterns
-    "B",    # bugbear: likely bugs and risky constructs
-    "A",    # flake8-builtins: prevent shadowing Python built-ins
-    "C4",   # flake8-comprehensions: cleaner/faster comprehension patterns
-    "RET",  # flake8-return: consistent and explicit return behavior
-    "SIM",  # flake8-simplify: reduce redundant/complex logic
-    "ARG",  # flake8-unused-arguments: detect unused function args
-    "PTH",  # flake8-use-pathlib: prefer pathlib over os.path
-    "ERA",  # eradicate: detect commented-out code
-    "PL",   # Pylint-derived quality checks
-    "RUF",  # Ruff-native diagnostics and autofix rules
-    "D",    # pydocstyle: enables docstring lint checks
-    "C90",  # mccabe: enables max complexity enforcement
+    "E",
+    "W",
+    "F",
+    "I",
+    "N",
+    "UP",
+    "S",
+    "B",
+    "A",
+    "C4",
+    "RET",
+    "SIM",
+    "ARG",
+    "PTH",
+    "ERA",
+    "PL",
+    "RUF",
+    "D",
+    "C90",
 ]
 ignore = [
-    "PLR0913",  # allow function with many args in data workflows
+    "PLR0913",
 ]
-mccabe.max-complexity = 10 # limit complexity score per function
+mccabe.max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401", "D104"]  # Allow unused imports and missing package docstrings in __init__ files
-"tests/**/*.py" = ["S101", "ARG", "PLR2004", "D"]  # Allow asserts, unused args, magic values, no docstrings in tests
+"__init__.py" = ["F401", "D104"]
+"tests/**/*.py" = ["ARG", "D", "N802", "PLR2004", "S101"]
+"src/sejny_buildability/api/app.py" = ["C901", "S104"]
 
-# Use Black-compatible formatting
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
 line-ending = "lf"
 docstring-code-format = true
 
-
-# -------------------------------
-# --- Typing (static) -----------
-# -------------------------------
-
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.10"
 mypy_path = "src"
 strict = true
 warn_unused_configs = true
 pretty = true
 show_error_codes = true
 show_column_numbers = true
-exclude = '(?x)(^build/|^dist/|^\.venv/|^site/|^htmlcov/)'
+exclude = '(?x)(^build/|^dist/|^\.venv/|^site/|^htmlcov/|^frontend/)'
 
 [[tool.mypy.overrides]]
 module = "tests.*"
 disallow_untyped_defs = false
 
+[[tool.mypy.overrides]]
+module = ["defusedxml.*", "psycopg.*", "pyspark.*", "sedona.*"]
+ignore_missing_imports = true
 
-# -------------------------------
-# --- Testing -------------------
-# -------------------------------
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
 addopts = [
   "--strict-markers",
   "--strict-config",
-  "--cov=your_package_name",
+  "--cov=sejny_buildability",
   "--cov-report=term-missing",
   "--cov-report=html",
   "--cov-report=xml",
@@ -179,10 +175,11 @@ markers = [
   "integration: tests for component collaboration",
   "data: tests that validate data contracts or transformations",
   "slow: long-running tests",
+  "spark: tests that start a local Spark runtime",
 ]
 
 [tool.coverage.run]
-source = ["src"]
+source = ["sejny_buildability"]
 branch = true
 omit = [
     "*/tests/*",
@@ -203,13 +200,8 @@ exclude_lines = [
 [tool.coverage.html]
 directory = "htmlcov"
 
-
-# -------------------------------
-# --- Documentation -------------
-# -------------------------------
-
 [tool.ruff.lint.pydocstyle]
-convention = "google"  # Use Google-style docstrings
+convention = "google"
 
 [tool.markdownlint]
 default = true

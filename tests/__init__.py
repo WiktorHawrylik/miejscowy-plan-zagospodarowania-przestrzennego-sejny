@@ -1,4 +1,4 @@
-"""Tests for the your_package_name package.
+"""Tests for the sejny_buildability package.
 
 Copyright (C) 2026 Wiktor Hawrylik
 

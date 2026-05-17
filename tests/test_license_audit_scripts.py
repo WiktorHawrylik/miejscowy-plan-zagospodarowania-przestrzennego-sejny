@@ -221,14 +221,14 @@ def test_build_audit_rows_deduplicates_identical_entries(tmp_path: Path) -> None
         ["Name", "Version", "License", "Author", "URL"],
         [
             {
-                "Name": "your-package-name",
+                "Name": "sejny-buildability",
                 "Version": "0.1.0",
                 "License": "GNU Affero General Public License v3 or later (AGPLv3+)",
                 "Author": "Example Maintainer",
                 "URL": "https://example.invalid",
             },
             {
-                "Name": "your-package-name",
+                "Name": "sejny-buildability",
                 "Version": "0.1.0",
                 "License": "GNU Affero General Public License v3 or later (AGPLv3+)",
                 "Author": "Example Maintainer",

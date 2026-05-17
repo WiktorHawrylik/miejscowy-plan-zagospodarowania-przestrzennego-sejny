@@ -1,103 +1,53 @@
 # Installation
 
-## Requirements
+## Prerequisites
 
-- Python 3.11 or higher
-- pip or uv package manager
+- Python `3.10`
+- Java `11`
+- `uv`
+- Docker and Docker Compose for the PostGIS-backed local stack
+- Node `20` if you plan to run the frontend outside Docker
 
-## Installation Methods
-
-### Using pip (Standard)
-
-```bash
-pip install your-package-name
-```
-
-### Using uv (Recommended)
-
-[uv](https://github.com/astral-sh/uv) is a fast Python package manager:
+## Backend setup
 
 ```bash
-# Install uv first
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Install the package
-uv pip install your-package-name
-```
-
-### From Source
-
-```bash
-# Clone the repository
-git clone https://github.com/WiktorHawrylik/your-package-name.git
-cd your-package-name
-
-# Install in development mode
-uv pip install -e .
-```
-
-## Optional Dependencies
-
-### Development Dependencies
-
-For contributing or development:
-
-```bash
+uv python install 3.10
 uv sync --extra dev --extra docs
+make doctor
 ```
 
-### Documentation Dependencies
+The recommended local validation path is:
 
-For documentation authoring and publishing:
+- Tier 1 backend/API: `make bronze-parcels`, `make bronze-documents`, `make silver`, `make gold`, `make api`
+- Tier 2 fast map: `docker compose up -d postgis`, `make publish`, `SEJNY_REPOSITORY_KIND=postgis make api`
+
+Tier 2 uses host port `15432` for PostGIS by default to avoid conflicts with a
+local PostgreSQL daemon on `5432`.
+
+If you move the API off port `8000`, also pass the matching URL to the frontend
+with `VITE_API_BASE_URL`, for example:
 
 ```bash
-uv sync --extra docs
+VITE_API_BASE_URL=http://localhost:8001 make frontend-dev
 ```
 
-### All Dependencies
-
-To install everything:
+## Frontend setup
 
 ```bash
-uv pip install "your-package-name[all]"
+npm --prefix frontend install
 ```
 
-## Verification
+The React app calls `VITE_API_BASE_URL`, defaulting to
+`http://localhost:8000`. A visible `Failed to fetch` notice means the frontend
+started but the API at that base URL is not reachable.
 
-Verify the installation:
+## Docker-based setup
 
-```python
-import your_package_name
-print(your_package_name.__version__)
-```
-
-## Troubleshooting
-
-### Python Version Issues
-
-Make sure you have Python 3.11+:
+The repository also ships with a Compose workflow:
 
 ```bash
-python --version
+docker compose up -d postgis
+docker compose up api frontend
 ```
 
-### Permission Errors
-
-Use `--user` flag:
-
-```bash
-pip install --user your-package-name
-```
-
-Or use a virtual environment:
-
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install your-package-name
-```
-
-## Next Steps
-
-- [Quick Start Guide](quickstart.md) - Start using the package
-- [Configuration](configuration.md) - Configure the package
+The backend container includes Python `3.10`, Java `11`, and `uv`. Spark jobs run inside the same runtime image.

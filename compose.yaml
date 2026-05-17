@@ -1,0 +1,64 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: sejny-buildability-postgis
+    environment:
+      POSTGRES_DB: sejny_buildability
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "15432:5432"
+    volumes:
+      - postgis-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sejny_buildability"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: sejny-buildability-api
+    working_dir: /workspace
+    environment:
+      SEJNY_REPOSITORY_KIND: postgis
+      SEJNY_POSTGIS_DSN: postgresql://postgres:postgres@postgis:5432/sejny_buildability
+      SEJNY_FRONTEND_ORIGIN: http://localhost:5173
+    command: >
+      /bin/sh -lc
+      "uv sync --extra dev &&
+      uv run sejny-buildability-api"
+    volumes:
+      - ./:/workspace
+    depends_on:
+      postgis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: sejny-buildability-frontend
+    working_dir: /workspace/frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    command: >
+      /bin/sh -lc
+      "npm install &&
+      npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./:/workspace
+      - frontend-node-modules:/workspace/frontend/node_modules
+    depends_on:
+      - api
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgis-data:
+    name: sejny-buildability-postgis-data-v2
+  frontend-node-modules:
