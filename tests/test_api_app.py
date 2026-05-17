@@ -146,7 +146,8 @@ def test_api_root_returns_landing_page_when_frontend_bundle_is_missing(
     favicon_response = client.get("/favicon.ico")
 
     assert root_response.status_code == 200
-    assert "FastAPI is running correctly" in root_response.text
+    assert '<html lang="pl">' in root_response.text
+    assert "FastAPI działa poprawnie" in root_response.text
     assert "make frontend-build" in root_response.text
     assert favicon_response.status_code == 204
 

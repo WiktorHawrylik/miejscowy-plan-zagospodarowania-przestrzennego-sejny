@@ -72,23 +72,23 @@ def resolve_frontend_asset(frontend_dist_path: Path, asset_path: str) -> Path | 
 
 def build_root_landing_page(settings: AppSettings, frontend_bundle_ready: bool) -> str:
     """Render a small HTML landing page for local API-first workflows."""
-    project_name = escape(settings.project_name)
+    project_name = escape("Atlas możliwości zabudowy gminy Sejny")
     repository_kind = escape(settings.repository_kind)
     tile_status = (
-        "available after `make publish` in PostGIS mode"
+        "dostępne po `make publish` w trybie PostGIS"
         if repository_kind == "postgis"
-        else "not enabled in Tier 1 filesystem mode"
+        else "wyłączone w plikowym trybie Tier 1"
     )
     frontend_hint = (
-        "<p class='status ok'>A built frontend bundle was detected. "
-        "Open <code>/</code> again after a refresh if you want the static UI.</p>"
+        "<p class='status ok'>Wykryto zbudowany pakiet interfejsu. "
+        "Odśwież <code>/</code>, aby otworzyć statyczny interfejs.</p>"
         if frontend_bundle_ready
-        else "<p class='status'>No built frontend bundle was detected. "
-        "Run <code>make frontend-build</code> to let FastAPI serve the static UI, "
-        "or <code>make frontend-dev</code> for the Vite development server on port 5173.</p>"
+        else "<p class='status'>Nie wykryto zbudowanego pakietu interfejsu. "
+        "Uruchom <code>make frontend-build</code>, aby FastAPI serwowało statyczny interfejs, "
+        "albo <code>make frontend-dev</code>, aby użyć serwera deweloperskiego Vite na porcie 5173.</p>"
     )
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -171,30 +171,30 @@ def build_root_landing_page(settings: AppSettings, frontend_bundle_ready: bool) 
   </head>
   <body>
     <main>
-      <p class="eyebrow">Tier 1 backend/API runtime</p>
+      <p class="eyebrow">Środowisko zaplecza/API Tier 1</p>
       <h1>{project_name}</h1>
       <p>
-        FastAPI is running correctly. The request hit <code>/</code>, which is the backend entrypoint.
-        This server currently runs in <code>{repository_kind}</code> mode and vector tiles are {escape(tile_status)}.
+        FastAPI działa poprawnie. Żądanie trafiło do <code>/</code>, czyli wejścia zaplecza.
+        Serwer działa teraz w trybie <code>{repository_kind}</code>, a kafle wektorowe są {escape(tile_status)}.
       </p>
       {frontend_hint}
       <div class="grid">
         <section class="card">
-          <strong>Useful endpoints</strong>
+          <strong>Przydatne adresy API</strong>
           <ul>
-            <li><a href="/docs">/docs</a> for interactive API docs</li>
-            <li><a href="/api/coverage/summary">/api/coverage/summary</a> for pipeline coverage</li>
-            <li><a href="/api/parcels/search?q=222">/api/parcels/search?q=222</a> for parcel lookup</li>
+            <li><a href="/docs">/docs</a> dla interaktywnej dokumentacji API</li>
+            <li><a href="/api/coverage/summary">/api/coverage/summary</a> dla pokrycia potoku danych</li>
+            <li><a href="/api/parcels/search?q=222">/api/parcels/search?q=222</a> do wyszukiwania działek</li>
           </ul>
         </section>
         <section class="card">
-          <strong>UI options</strong>
+          <strong>Opcje interfejsu</strong>
           <ul>
-            <li><code>make frontend-dev</code> for the live Vite UI on port 5173</li>
-            <li><code>make frontend-build</code> to serve a built UI from FastAPI</li>
+            <li><code>make frontend-dev</code> uruchamia interfejs Vite na porcie 5173</li>
+            <li><code>make frontend-build</code> pozwala serwować zbudowany interfejs przez FastAPI</li>
             <li>
-              <code>SEJNY_REPOSITORY_KIND=postgis make api</code> plus
-              <code>make publish</code> for tile-backed map mode
+              <code>SEJNY_REPOSITORY_KIND=postgis make api</code> oraz
+              <code>make publish</code> włącza tryb mapy z kaflami wektorowymi
             </li>
           </ul>
         </section>

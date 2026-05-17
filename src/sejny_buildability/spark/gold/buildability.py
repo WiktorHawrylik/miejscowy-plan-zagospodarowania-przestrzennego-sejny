@@ -31,6 +31,7 @@ from sejny_buildability.spark.session import build_sedona_session
 
 LEGACY_PLAN_ID = "mpzp-gmina-sejny-2003-base"
 LEGACY_PLAN_TITLE = "Miejscowy plan zagospodarowania przestrzennego Gminy Sejny (2003 legacy baseline)"
+LEGACY_PLAN_CITATION_EXCERPT = "Akt bazowy obowiązuje do czasu szczegółowego odtworzenia geometrii planu."
 
 
 def legacy_plan_source_url() -> str:
@@ -56,12 +57,12 @@ def build_profile_summary(plan_title: str, zone_symbol: str | None, coverage_sta
     """Build a user-facing summary for a parcel profile."""
     if coverage_status == "legacy_default":
         return (
-            "Parcel currently falls back to the legacy gmina-wide MPZP baseline. "
-            "Specific zone geometry still requires manual reconstruction."
+            "Działka korzysta obecnie z domyślnego profilu MPZP dla gminy. "
+            "Konkretna geometria strefy nadal wymaga ręcznego odtworzenia."
         )
     if zone_symbol:
-        return f"Parcel is covered by plan '{plan_title}' and intersects zone '{zone_symbol}'."
-    return f"Parcel is covered by plan '{plan_title}'."
+        return f"Działka jest objęta planem „{plan_title}” i przecina strefę „{zone_symbol}”."
+    return f"Działka jest objęta planem „{plan_title}”."
 
 
 def build_profile_summary_column(plan_title: Column, zone_symbol: Column, coverage_status: Column) -> Column:
@@ -70,25 +71,25 @@ def build_profile_summary_column(plan_title: Column, zone_symbol: Column, covera
         sf.when(
             coverage_status == "legacy_default",
             sf.lit(
-                "Parcel currently falls back to the legacy gmina-wide MPZP baseline. "
-                "Specific zone geometry still requires manual reconstruction."
+                "Działka korzysta obecnie z domyślnego profilu MPZP dla gminy. "
+                "Konkretna geometria strefy nadal wymaga ręcznego odtworzenia."
             ),
         )
         .when(
             zone_symbol.isNotNull() & (zone_symbol != ""),
             sf.concat(
-                sf.lit("Parcel is covered by plan '"),
+                sf.lit("Działka jest objęta planem „"),
                 plan_title,
-                sf.lit("' and intersects zone '"),
+                sf.lit("” i przecina strefę „"),
                 zone_symbol,
-                sf.lit("'."),
+                sf.lit("”."),
             ),
         )
         .otherwise(
             sf.concat(
-                sf.lit("Parcel is covered by plan '"),
+                sf.lit("Działka jest objęta planem „"),
                 plan_title,
-                sf.lit("'."),
+                sf.lit("”."),
             )
         )
     )
@@ -190,7 +191,7 @@ def build_parcel_profiles(
         )
         .withColumn(
             "citation_excerpt",
-            sf.lit("Legacy base act applies until plan geometry is reconstructed in more detail."),
+            sf.lit(LEGACY_PLAN_CITATION_EXCERPT),
         )
         .withColumn("citation_url", sf.lit(legacy_plan_source_url()))
     )

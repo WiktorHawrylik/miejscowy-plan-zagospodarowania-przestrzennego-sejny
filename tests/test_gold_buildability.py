@@ -27,6 +27,7 @@ from pyspark.sql import functions as sf
 from sejny_buildability.settings import AppSettings
 from sejny_buildability.spark.gold import buildability
 from sejny_buildability.spark.gold.buildability import (
+    LEGACY_PLAN_CITATION_EXCERPT,
     LEGACY_PLAN_ID,
     build_coverage_metrics,
     build_parcel_profiles,
@@ -38,8 +39,8 @@ from sejny_buildability.spark.gold.buildability import (
 
 def test_build_profile_summary_covers_legacy_and_normalized_messages() -> None:
     """User-facing summaries should distinguish normalized and legacy coverage."""
-    assert "legacy gmina-wide MPZP baseline" in build_profile_summary("Plan", None, "legacy_default")
-    assert "intersects zone 'MN'" in build_profile_summary("Plan", "MN", "normalized")
+    assert "domyślnego profilu MPZP" in build_profile_summary("Plan", None, "legacy_default")
+    assert "przecina strefę „MN”" in build_profile_summary("Plan", "MN", "normalized")
 
 
 def test_build_parcel_profiles_creates_best_match_and_legacy_fallback(
@@ -124,6 +125,7 @@ def test_build_parcel_profiles_creates_best_match_and_legacy_fallback(
     assert len(ranked_rows) == 2
     assert profile_rows["parcel-1"]["zone_symbol"] == "MN"
     assert profile_rows["parcel-2"]["plan_id"] == LEGACY_PLAN_ID
+    assert profile_rows["parcel-2"]["citation_excerpt"] == LEGACY_PLAN_CITATION_EXCERPT
     assert profile_rows["parcel-2"]["citation_url"] == legacy_plan_source_url()
     assert profile_rows["parcel-2"]["citation_url"].endswith(".pdf?action_type=3")
     assert coverage_row["total_parcels"] == 2
